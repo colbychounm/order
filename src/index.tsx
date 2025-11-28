@@ -1,7 +1,8 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import App from './App';
 import ApolloProviderWrapper from '@/apollo/ApolloProviderWrapper';
+import { RouterProvider } from 'react-router';
+import router from './router';
 
 const rootEl = document.getElementById('root');
 if (rootEl) {
@@ -9,7 +10,7 @@ if (rootEl) {
   root.render(
     <ApolloProviderWrapper>
       <React.StrictMode>
-        <App />
+        <RouterProvider router={router} />
       </React.StrictMode>
     </ApolloProviderWrapper>,
   );
