@@ -4,7 +4,7 @@ import type { PropsWithChildren } from 'react';
 import cache from './cache';
 
 const client = new ApolloClient({
-  link: new HttpLink({ uri: import.meta.env.SERVER_URL }),
+  link: new HttpLink({ uri: process.env.PUBLIC_SERVER_URL }),
   cache,
 });
 

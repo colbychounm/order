@@ -1,12 +1,32 @@
+import { useSuspenseQuery } from '@apollo/client/react';
 import './App.css';
+import PRODUCTS from './graphql/queries/products';
 
 const App = () => {
-  return (
-    <div className="content">
-      <h1>Rsbuild with React</h1>
-      <p>Start building amazing things with Rsbuild.</p>
-    </div>
-  );
+  const { data, fetchMore } = useSuspenseQuery(PRODUCTS, {
+    variables: {
+      first: 5,
+    },
+  });
+
+  if (data) {
+    return (
+      <div className="content">
+        {data.products.edges.map(({ node }) => node?.name)}
+        <button
+          onClick={() => {
+            fetchMore({
+              variables: {
+                after: data.products.pageInfo.endCursor,
+              },
+            });
+          }}
+        >
+          Fetch more
+        </button>
+      </div>
+    );
+  }
 };
 
 export default App;

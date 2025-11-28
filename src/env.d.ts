@@ -10,11 +10,8 @@ declare module '*.svg?react' {
   export default ReactComponent;
 }
 
-interface ImportMetaEnv {
-  readonly SCHEMA_PATH: string;
-  readonly SERVER_URL: string;
-}
-
-interface ImportMeta {
-  readonly env: ImportMetaEnv;
+declare namespace NodeJS {
+  interface ProcessEnv {
+    PUBLIC_SERVER_URL: string;
+  }
 }
