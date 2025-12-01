@@ -2,9 +2,8 @@ import { graphql } from '../__generated__';
 
 const MENU = graphql(`
   query Menu($after: Cursor, $before: Cursor, $first: Int, $last: Int) {
-    menu(after: $after, before: $before, first: $first, last: $last) {
+    menu(after: $after, before: $before, last: $last, first: $first) {
       edges {
-        cursor
         node {
           id
           ... on Combo {
@@ -14,24 +13,22 @@ const MENU = graphql(`
               id
               name
             }
+            items {
+              options {
+                image
+                id
+                name
+              }
+            }
+            offers {
+              currency
+              id
+              price
+            }
           }
           ... on Product {
             id
             name
-            attributes {
-              id
-              name
-              values {
-                attributeId
-                label
-                offers {
-                  currency
-                  id
-                  price
-                }
-                value
-              }
-            }
             category {
               id
               name
@@ -44,12 +41,6 @@ const MENU = graphql(`
             }
           }
         }
-      }
-      pageInfo {
-        endCursor
-        hasNextPage
-        hasPreviousPage
-        startCursor
       }
     }
   }
