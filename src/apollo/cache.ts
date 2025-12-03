@@ -8,6 +8,27 @@ const cache = new InMemoryCache({
     Query: {
       fields: {
         products: relayStylePagination(),
+        product: {
+          read(_, { args, toReference }) {
+            if (args?.id) {
+              const productRef = toReference({
+                __typename: 'Product',
+                id: args?.id,
+              });
+
+              if (productRef) return productRef;
+
+              const comboRef = toReference({
+                __typename: 'Combo',
+                id: args?.id,
+              });
+
+              if (comboRef) return comboRef;
+            }
+
+            return undefined;
+          },
+        },
       },
     },
   },

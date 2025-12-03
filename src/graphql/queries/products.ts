@@ -1,38 +1,48 @@
 import { graphql } from '../__generated__';
 
 const PRODUCTS = graphql(`
-  query Products($after: Cursor, $before: Cursor, $first: Int, $last: Int) {
-    products(after: $after, before: $before, first: $first, last: $last) {
+  query Products {
+    products {
       edges {
         node {
-          id
-          ... on Product {
+          ... on Combo {
             id
             name
-            attributes {
-              id
-              name
-              values {
-                label
-                attributeId
-                value
-              }
-            }
             category {
               name
               id
             }
+            image
+            items {
+              comboId
+              options {
+                id
+                image
+                name
+              }
+            }
+            offers {
+              currency
+              id
+              price
+            }
+          }
+          ... on Product {
+            id
+            name
+            category {
+              name
+              id
+            }
+            image
+            offers {
+              currency
+              price
+              id
+            }
           }
         }
-        cursor
       }
-      pageInfo {
-        endCursor
-        hasNextPage
-        hasPreviousPage
-        startCursor
-      }
-      __typename
     }
   }
 `);

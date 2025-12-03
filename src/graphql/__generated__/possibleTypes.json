@@ -1,9 +1,14 @@
 {
   "possibleTypes": {
-    "Node": [
-      "Category",
+    "IProduct": [
       "Combo",
       "Product"
+    ],
+    "Node": [
+      "Category"
+    ],
+    "OrderItem": [
+      "OrderProduct"
     ]
   }
 }

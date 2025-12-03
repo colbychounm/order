@@ -2,57 +2,70 @@ import type { Combo, ComboProduct } from '@/graphql/__generated__/graphql';
 import { Box, Stack, Typography } from '@mui/material';
 import TruncatedText from '@/components/TruncatedText';
 import { currencyIconMap } from '@/constants/currency';
+import { useMemo } from 'react';
+import { Link } from 'react-router';
 
 export default function ComboSection({ items, name, offers }: Combo) {
   const offer = offers[0];
   const discountOffer = offers[1];
+  const comboId = items[0].comboId;
+
+  const isMultiOptionsCombo = useMemo(
+    () => items.some(({ options }) => options.length > 1),
+    [items],
+  );
 
   return (
-    <Stack
-      padding={1}
-      borderRadius={2}
-      gap={2}
-      sx={{ backgroundColor: 'lightblue' }}
+    <Link
+      to={`/order/stores/1/${comboId}/${isMultiOptionsCombo ? 'multi-options-combo' : 'combo'}`}
     >
-      <div>
-        <Stack direction="row" justifyContent="space-between">
-          <TruncatedText fontSize={12}>{name}</TruncatedText>
-          <Typography whiteSpace="nowrap" fontSize={12} fontWeight={600}>
-            {currencyIconMap[(discountOffer || offer).currency]}{' '}
-            {(discountOffer || offer).price.toLocaleString('vi-VN')}
-          </Typography>
-        </Stack>
-        <Stack direction="row" justifyContent="space-between">
-          <TruncatedText fontSize={10}>
-            COMBO includes: 1 LARGE OOLONG DA HONG PAO MILK TEA + 1 LARGE
-            GLUTINOUS MILK TEA + UMBRELLA - CLASSIC VERSION - PRICE AT 409,000!
-          </TruncatedText>
-          {discountOffer && offer && (
-            <Typography
-              fontSize={12}
-              style={{
-                ...(discountOffer ? { textDecoration: 'line-through' } : {}),
-              }}
-              whiteSpace="nowrap"
-            >
-              {currencyIconMap[offer.currency]}{' '}
-              {offer.price.toLocaleString('vi-VN')}
-            </Typography>
-          )}
-        </Stack>
-      </div>
-
       <Stack
-        direction="row"
-        gap={1}
-        overflow="auto"
-        style={{ scrollbarWidth: 'none' }}
+        padding={1}
+        borderRadius={2}
+        gap={2}
+        sx={{ backgroundColor: 'lightblue' }}
       >
-        {items.map(({ options, index }) => (
-          <ComboProductItem key={index} item={options[0]} />
-        ))}
+        <div>
+          <Stack direction="row" justifyContent="space-between">
+            <TruncatedText fontSize={12}>{name}</TruncatedText>
+            <Typography whiteSpace="nowrap" fontSize={12} fontWeight={600}>
+              {currencyIconMap[(discountOffer || offer).currency]}{' '}
+              {(discountOffer || offer).price.toLocaleString('vi-VN')}
+            </Typography>
+          </Stack>
+          <Stack direction="row" justifyContent="space-between">
+            <TruncatedText fontSize={10}>
+              COMBO includes: 1 LARGE OOLONG DA HONG PAO MILK TEA + 1 LARGE
+              GLUTINOUS MILK TEA + UMBRELLA - CLASSIC VERSION - PRICE AT
+              409,000!
+            </TruncatedText>
+            {discountOffer && offer && (
+              <Typography
+                fontSize={12}
+                style={{
+                  ...(discountOffer ? { textDecoration: 'line-through' } : {}),
+                }}
+                whiteSpace="nowrap"
+              >
+                {currencyIconMap[offer.currency]}{' '}
+                {offer.price.toLocaleString('vi-VN')}
+              </Typography>
+            )}
+          </Stack>
+        </div>
+
+        <Stack
+          direction="row"
+          gap={1}
+          overflow="auto"
+          style={{ scrollbarWidth: 'none' }}
+        >
+          {items.map(({ options, index }) => (
+            <ComboProductItem key={index} item={options[0]} />
+          ))}
+        </Stack>
       </Stack>
-    </Stack>
+    </Link>
   );
 }
 

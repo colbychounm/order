@@ -4,7 +4,7 @@ import Order from './pages/order/Order';
 import StoresList from './pages/order/StoresList';
 import StoreDetail from './pages/order/StoreDetail';
 import RootLayout from './components/RootLayout';
-import ItemDetail from './pages/order/ItemDetail';
+import ProductSelection from './pages/order/ProductSelection';
 
 const router = createBrowserRouter([
   {
@@ -24,7 +24,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, Component: StoresList },
       { path: ':store', Component: StoreDetail },
-      { path: ':store/:item', Component: ItemDetail },
+      { path: ':store/:productId/:type', Component: ProductSelection },
     ],
   },
 ]);

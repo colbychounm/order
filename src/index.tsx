@@ -4,6 +4,7 @@ import { RouterProvider } from 'react-router';
 import router from './router';
 import React from 'react';
 import GlobalStyles from './components/GlobalStyles';
+import ThemeProvider from './components/ThemeProvider';
 
 const rootEl = document.getElementById('root');
 if (rootEl) {
@@ -11,8 +12,10 @@ if (rootEl) {
   root.render(
     <ApolloProviderWrapper>
       <React.StrictMode>
-        <GlobalStyles />
-        <RouterProvider router={router} />
+        <ThemeProvider>
+          <GlobalStyles />
+          <RouterProvider router={router} />
+        </ThemeProvider>
       </React.StrictMode>
     </ApolloProviderWrapper>,
   );

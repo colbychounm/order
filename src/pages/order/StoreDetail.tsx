@@ -1,12 +1,12 @@
 import type { Combo, Product } from '@/graphql/__generated__/graphql';
 import { useSuspenseQuery } from '@apollo/client/react';
 import { Stack, Typography } from '@mui/material';
-import MENU from '@/graphql/queries/menu';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toClassFormat } from './utils';
 import { StyledLink, OverflowStack } from './styles';
 import ComboBox from './components/ComboBox';
 import ProductItem from './components/ProductItem';
+import PRODUCTS from '@/graphql/queries/products';
 
 type ItemsByCategory = {
   [category: string]: (Combo | Product)[];
@@ -15,25 +15,27 @@ type ItemsByCategory = {
 export default function StoreDetail() {
   const [activeCategory, setActiveCategory] = useState<string>();
 
-  const { data: menuData } = useSuspenseQuery(MENU);
+  const {
+    data: { products },
+  } = useSuspenseQuery(PRODUCTS);
 
   const itemsByCategory = useMemo(
     () =>
-      menuData.menu.edges
+      products.edges
         .map(({ node }) => node as Combo | Product)
-        .reduce<ItemsByCategory>((res, node) => {
+        .reduce<ItemsByCategory>((categoryMap, node) => {
           const category = node.category?.name;
           if (category) {
-            if (!res[category]) {
-              res[category] = [];
+            if (!categoryMap[category]) {
+              categoryMap[category] = [];
             }
 
-            res[category].push(node);
+            categoryMap[category].push(node);
           }
 
-          return res;
+          return categoryMap;
         }, {}),
-    [menuData.menu.edges],
+    [products.edges],
   );
 
   useEffect(() => {
@@ -132,8 +134,8 @@ function CategoryListItems({ category, items }: CategoryListItemProps) {
         {category}
       </Typography>
       <Stack gap={3}>
-        {productItems.map((item, index) => (
-          <ProductItem key={index} item={item} />
+        {productItems.map((product, index) => (
+          <ProductItem key={index} product={product} />
         ))}
         {combos.map((combo, index) => (
           <ComboBox key={index} {...combo} />
