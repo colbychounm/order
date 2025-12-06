@@ -30,11 +30,13 @@ export const StyledButton = styled(Button)({
   flex: 1,
 });
 
-export const StickyContainer = styled(Stack)({
-  padding: 16,
+export const FixedContainer = styled(Stack)({
   gap: 16,
-  position: 'sticky',
-  bottom: 0,
+  position: 'fixed',
+  padding: 16,
+  width: '100%',
+  maxWidth: 630,
+  boxSizing: 'border-box',
 });
 
 export const ProductItem = styled(Stack)({
@@ -49,7 +51,7 @@ export const ProductItem = styled(Stack)({
   },
 });
 
-export const StyledCheckCircleIcon = styled(CheckCircle)<{ $hidden: boolean }>(
+export const StyledCheckCircleIcon = styled(CheckCircle)<{ $hidden?: boolean }>(
   ({ $hidden }) => ({
     display: $hidden ? 'none' : 'block',
     position: 'absolute',

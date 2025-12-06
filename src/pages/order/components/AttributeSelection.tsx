@@ -1,8 +1,5 @@
 import { currencyIconMap } from '@/constants/currency';
-import type {
-  ComboProductAttribute,
-  ProductAttribute,
-} from '@/graphql/__generated__/graphql';
+import type { ProductAttribute } from '@/graphql/__generated__/graphql';
 import { Button, Stack, Typography, useTheme } from '@mui/material';
 
 export default function AttributeSelection({
@@ -10,8 +7,8 @@ export default function AttributeSelection({
   selectedAttribute,
   onSelectAttribute,
 }: {
-  attribute: ProductAttribute | ComboProductAttribute;
-  selectedAttribute: number;
+  attribute: ProductAttribute;
+  selectedAttribute: number | undefined;
   onSelectAttribute: (value: number) => void;
 }) {
   const theme = useTheme();
@@ -40,7 +37,10 @@ export default function AttributeSelection({
               boxShadow: 'unset',
               borderRadius: 'unset',
             }}
-            onClick={() => onSelectAttribute(value)}
+            onClick={(event) => {
+              event.stopPropagation();
+              onSelectAttribute(value);
+            }}
           >
             <Stack>
               <Typography

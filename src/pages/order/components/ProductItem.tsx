@@ -1,22 +1,29 @@
 import type { Product } from '@/graphql/__generated__/graphql';
-import { Box, IconButton, Stack, Typography } from '@mui/material';
+import { Box, IconButton, Stack, Typography, useTheme } from '@mui/material';
 import { AddBox } from '@mui/icons-material';
 import { currencyIconMap } from '@/constants/currency';
 import { Link } from 'react-router';
 
 export default function ProductItem({ product }: { product: Product }) {
+  const theme = useTheme();
   const { image, name, offers } = product;
   const offer = offers[0];
   const discountOffer = offers[1];
 
   return (
-    <Link to={`/order/stores/1/${product.id}/product`}>
+    <Link to={`/chagee/order/${product.id}/product`}>
       <Stack direction="row" gap={1}>
-        {image ? (
-          <img width={80} height={80} src={image} alt={name} loading="lazy" />
-        ) : (
-          <Box width={80} height={80} />
-        )}
+        <Box width={80} height={80}>
+          {image && (
+            <img
+              width={80}
+              height={80}
+              src={image}
+              alt={name || 'Product image'}
+              loading="lazy"
+            />
+          )}
+        </Box>
 
         <Stack flex={1} minHeight={80} justifyContent="space-between">
           <Typography fontWeight={600} fontSize={12}>
@@ -48,7 +55,9 @@ export default function ProductItem({ product }: { product: Product }) {
                 </Typography>
               )}
             </Box>
-            <IconButton style={{ padding: 'unset' }}>
+            <IconButton
+              style={{ padding: 'unset', color: theme.palette.primary.dark }}
+            >
               <AddBox />
             </IconButton>
           </Stack>

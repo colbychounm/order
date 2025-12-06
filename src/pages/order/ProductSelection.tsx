@@ -1,17 +1,25 @@
-import { useParams } from 'react-router';
-import { useSuspenseQuery } from '@apollo/client/react';
+import { useNavigate, useParams } from 'react-router';
+import { useMutation, useSuspenseQuery } from '@apollo/client/react';
 import PRODUCT from '@/graphql/queries/product';
 import { Box, Stack, Typography, useTheme } from '@mui/material';
-import { useCallback, useMemo, useState } from 'react';
-import { StickyContainer, StyledButton } from './styles';
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from 'react';
+import { FixedContainer, StyledButton } from './styles';
 import { currencyIconMap } from '@/constants/currency';
 import QuantityButtonsGroup from './components/QuantityButtonsGroup';
-import type { ComboItem } from '@/graphql/__generated__/graphql';
 import type {
-  ProductSelectionPageParams,
-  SelectedAttributes,
-  SelectedItems,
-} from './types';
+  Combo,
+  ComboItem,
+  Product,
+} from '@/graphql/__generated__/graphql';
+import type { ProductSelectionPageParams, SelectedItems } from './types';
 import {
   ComboSelectionContent,
   MultiOptionsComboSelectionContent,
@@ -19,13 +27,34 @@ import {
 } from './components/ProductSelectionContent';
 import SuspenseDataRenderer from '@/components/SuspenseDataRenderer';
 import PRODUCT_GENERAL_INFO from '@/graphql/queries/product-general-info';
+import ItemsSelectionProvider from './contexts/ItemsSelectionProvider';
+import { ItemsSelectionContext } from './contexts/items-selection-context';
+import {
+  buildCreateOrderItemPayload,
+  buildSelectedItems,
+  productSelectionTypes,
+} from './utils';
+import CREATE_ORDER_ITEM from '@/graphql/mutations/create-order-item';
 
-export default function ProductSelection() {
+export default function OrderItemsForm() {
+  return (
+    <ItemsSelectionProvider>
+      <ProductSelection />
+    </ItemsSelectionProvider>
+  );
+}
+
+function ProductSelection() {
   const theme = useTheme();
   const { productId } = useParams<ProductSelectionPageParams>();
+  const { setSelectedItems, selectedItems } = useContext(
+    ItemsSelectionContext,
+  )!;
+  const navigate = useNavigate();
 
   const {
     data: {
+      product,
       product: { image, name, offers },
     },
   } = useSuspenseQuery(PRODUCT_GENERAL_INFO, {
@@ -49,27 +78,74 @@ export default function ProductSelection() {
     setTotalPrice((prev) => prev + prev / quantity);
   }, [quantity]);
 
+  const [createOrderItem] = useMutation(CREATE_ORDER_ITEM);
+
+  const onAddToBag = useCallback(
+    ({
+      selectedItems,
+      quantity,
+    }: {
+      selectedItems: SelectedItems | undefined;
+      quantity: number;
+    }) => {
+      if (!selectedItems) return;
+
+      const payload = buildCreateOrderItemPayload({
+        __typename: product.__typename,
+        productId: productId!,
+        quantity,
+        selectedItems,
+      });
+
+      if (payload) {
+        createOrderItem({
+          variables: { input: payload },
+          update: (cache, { data }) => {
+            cache.modify({
+              fields: {
+                cart(existingValue = []) {
+                  return [...existingValue, data];
+                },
+              },
+            });
+
+            navigate('/chagee/order');
+          },
+        });
+      }
+    },
+    [createOrderItem, navigate, product.__typename, productId],
+  );
+
   return (
-    <Stack marginX={2} gap={2} height="100vh">
-      {image && (
-        <Box
-          display="flex"
-          alignItems="center"
-          justifyContent="center"
-          marginBottom={2}
-        >
-          <img height={200} width={200} src={image} alt={name} loading="lazy" />
+    <Stack width="100%">
+      <Stack marginX={2} gap={2} height="100vh">
+        {image && (
+          <Box
+            display="flex"
+            alignItems="center"
+            justifyContent="center"
+            marginBottom={2}
+          >
+            <img
+              height={200}
+              width={200}
+              src={image}
+              alt={name || 'Product image'}
+              loading="lazy"
+            />
+          </Box>
+        )}
+        <Typography fontWeight={600}>{name}</Typography>
+
+        <Box flex={1}>
+          <SuspenseDataRenderer>
+            <ItemsAttributes setSelectedItems={setSelectedItems} />
+          </SuspenseDataRenderer>
         </Box>
-      )}
-      <Typography fontWeight={600}>{name}</Typography>
+      </Stack>
 
-      <Box flex={1}>
-        <SuspenseDataRenderer>
-          <ItemsAttributes />
-        </SuspenseDataRenderer>
-      </Box>
-
-      <StickyContainer bgcolor={theme.palette.secondary.light} marginX={-2}>
+      <FixedContainer bgcolor={theme.palette.secondary.light} bottom={0}>
         <Stack direction="row" justifyContent="space-between">
           <Typography>
             {currencyIconMap[currency]} {totalPrice?.toLocaleString('vi-VN')}
@@ -83,7 +159,13 @@ export default function ProductSelection() {
         </Stack>
 
         <Stack direction="row" gap={2}>
-          <StyledButton variant="outlined" color="inherit">
+          <StyledButton
+            variant="outlined"
+            color="inherit"
+            onClick={() => {
+              onAddToBag({ selectedItems, quantity });
+            }}
+          >
             <Typography fontSize={12}>Add to bag</Typography>
           </StyledButton>
 
@@ -97,28 +179,25 @@ export default function ProductSelection() {
             <Typography fontSize={12}>Place the order</Typography>
           </StyledButton>
         </Stack>
-      </StickyContainer>
+      </FixedContainer>
     </Stack>
   );
 }
 
-function ItemsAttributes() {
+function ItemsAttributes({
+  setSelectedItems,
+}: {
+  setSelectedItems: Dispatch<SetStateAction<SelectedItems | undefined>>;
+}) {
   const { productId, type } = useParams<ProductSelectionPageParams>();
 
   const { isProduct, isCombo, isMultiOptionsCombo } = useMemo(
-    () => ({
-      isProduct: type === 'product',
-      isCombo: type === 'combo',
-      isMultiOptionsCombo: type === 'multi-options-combo',
-    }),
+    () => productSelectionTypes(type!),
     [type],
   );
 
   const {
-    data: {
-      product,
-      product: { id },
-    },
+    data: { product },
   } = useSuspenseQuery(PRODUCT, {
     variables: {
       id: productId!,
@@ -140,83 +219,36 @@ function ItemsAttributes() {
     };
   }, [product]);
 
-  const [selectedItems, setSelectedItems] = useState<SelectedItems>(() => {
-    let initialValues: SelectedItems = {};
-    if (isProduct) {
-      initialValues = {
-        [id]:
-          productFields?.attributes.reduce<SelectedAttributes>(
-            (selectedAttributes, { id, values }) => {
-              selectedAttributes[id] = values[0].value;
+  useEffect(() => {
+    const initialValues = buildSelectedItems({
+      type: type!,
+      product: product as Product | Combo,
+    });
 
-              return selectedAttributes;
-            },
-            {},
-          ) || {},
-      };
-    }
+    setSelectedItems(initialValues);
+  }, [product, setSelectedItems, type]);
 
-    if (isCombo) {
-      initialValues =
-        comboFields?.items.reduce<SelectedItems>(
-          (selectedItems, { options, index }) => {
-            const { attributes } = options[0];
+  if (isProduct && productFields) {
+    const { id, attributes, customizations } = productFields;
 
-            selectedItems[index] = attributes.reduce<SelectedAttributes>(
-              (selectedAttributes, { values, name }) => {
-                selectedAttributes[name] = values[0].value;
-
-                return selectedAttributes;
-              },
-              {},
-            );
-
-            return selectedItems;
-          },
-          {},
-        ) || {};
-    }
-
-    if (isMultiOptionsCombo) {
-      initialValues =
-        comboFields?.items.reduce<SelectedItems>((selectedItems, { index }) => {
-          selectedItems[index] = {};
-
-          return selectedItems;
-        }, {}) || {};
-    }
-
-    return initialValues;
-  });
-
-  if (isProduct) {
     return (
       <ProductSelectionContent
-        productId={id}
-        attributes={productFields?.attributes || []}
-        selectedItems={selectedItems}
-        setSelectedItems={setSelectedItems}
+        id={id}
+        attributes={attributes}
+        customizations={customizations}
       />
     );
   }
 
-  if (isCombo) {
-    return (
-      <ComboSelectionContent
-        items={comboFields?.items as ComboItem[]}
-        selectedItems={selectedItems}
-        setSelectedItems={setSelectedItems}
-      />
-    );
+  if (isCombo && comboFields) {
+    const { items } = comboFields;
+
+    return <ComboSelectionContent items={items as ComboItem[]} />;
   }
 
-  if (isMultiOptionsCombo) {
-    return (
-      <MultiOptionsComboSelectionContent
-        items={comboFields?.items as ComboItem[]}
-        selectedItems={selectedItems}
-        setSelectedItems={setSelectedItems}
-      />
-    );
+  if (isMultiOptionsCombo && comboFields) {
+    const { items } = comboFields;
+
+    return <MultiOptionsComboSelectionContent items={items as ComboItem[]} />;
   }
 }

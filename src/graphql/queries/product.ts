@@ -3,43 +3,54 @@ import { graphql } from '../__generated__';
 const PRODUCT = graphql(`
   query Product($id: ID!) {
     product(id: $id) {
-      ... on Combo {
+      id
+      name
+      image
+      offers {
+        currency
         id
-        name
-        image
-        items {
-          comboId
-          index
-          options {
-            attributes {
-              id
-              name
-              values {
-                attributeId
-                label
-                offers {
-                  currency
-                  id
-                  price
-                }
-                value
-              }
-            }
-            id
-            name
-            image
-          }
-        }
-        offers {
-          currency
-          id
-          price
-        }
+        price
       }
       ... on Product {
-        id
-        name
         attributes {
+          id
+          name
+          values {
+            attributeId
+            label
+            offers {
+              currency
+              price
+              id
+            }
+            value
+          }
+        }
+        variants {
+          id
+          name
+          image
+          offers {
+            currency
+            price
+            id
+          }
+          attributes {
+            id
+            name
+            values {
+              attributeId
+              label
+              offers {
+                currency
+                price
+                id
+              }
+              value
+            }
+          }
+        }
+        customizations {
           id
           name
           values {
@@ -53,11 +64,106 @@ const PRODUCT = graphql(`
             value
           }
         }
-        image
-        offers {
-          currency
-          id
-          price
+      }
+      ... on Combo {
+        items {
+          comboId
+          index
+          options {
+            ... on Product {
+              id
+              name
+              image
+              offers {
+                currency
+                price
+                id
+              }
+              attributes {
+                id
+                name
+                values {
+                  attributeId
+                  label
+                  value
+                  offers {
+                    currency
+                    id
+                    price
+                  }
+                }
+              }
+              customizations {
+                id
+                name
+                values {
+                  attributeId
+                  label
+                  value
+                  offers {
+                    currency
+                    id
+                    price
+                  }
+                }
+              }
+              variants {
+                id
+                attributes {
+                  id
+                  name
+                  values {
+                    attributeId
+                    label
+                    offers {
+                      currency
+                      id
+                      price
+                    }
+                    value
+                  }
+                }
+              }
+            }
+            ... on ProductVariant {
+              id
+              name
+              image
+              offers {
+                currency
+                price
+                id
+              }
+              attributes {
+                id
+                name
+                values {
+                  attributeId
+                  label
+                  offers {
+                    currency
+                    id
+                    price
+                  }
+                  value
+                }
+              }
+              customizations {
+                id
+                name
+                values {
+                  attributeId
+                  label
+                  offers {
+                    currency
+                    id
+                    price
+                  }
+                  value
+                }
+              }
+            }
+          }
         }
       }
     }

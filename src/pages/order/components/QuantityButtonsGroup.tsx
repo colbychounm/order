@@ -20,7 +20,6 @@ export default function QuantityButtonsGroup({
           color: theme.palette.secondary.dark,
         }}
         onClick={onDecreaseButtonClick}
-        disabled={quantity === 1}
       >
         <IndeterminateCheckBoxOutlined />
       </IconButton>

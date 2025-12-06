@@ -4,21 +4,30 @@ const PRODUCTS = graphql(`
   query Products {
     products {
       edges {
+        cursor
         node {
+          __typename
           ... on Combo {
             id
             name
             category {
-              name
               id
+              name
             }
-            image
             items {
               comboId
+              index
               options {
-                id
-                image
-                name
+                ... on Product {
+                  id
+                  name
+                  image
+                }
+                ... on ProductVariant {
+                  id
+                  name
+                  image
+                }
               }
             }
             offers {
@@ -30,15 +39,15 @@ const PRODUCTS = graphql(`
           ... on Product {
             id
             name
-            category {
-              name
-              id
-            }
             image
+            category {
+              id
+              name
+            }
             offers {
               currency
-              price
               id
+              price
             }
           }
         }

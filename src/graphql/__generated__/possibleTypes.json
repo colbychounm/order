@@ -1,14 +1,25 @@
 {
   "possibleTypes": {
+    "ComboProduct": [
+      "Product",
+      "ProductVariant"
+    ],
     "IProduct": [
       "Combo",
-      "Product"
+      "Product",
+      "ProductVariant"
     ],
     "Node": [
       "Category"
     ],
+    "OrderComboProduct": [
+      "OrderProduct",
+      "OrderProductVariant"
+    ],
     "OrderItem": [
-      "OrderProduct"
+      "OrderCombo",
+      "OrderProduct",
+      "OrderProductVariant"
     ]
   }
 }

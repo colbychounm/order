@@ -4,8 +4,14 @@ export type SelectedAttributes = {
   [attribute: string]: number;
 };
 
+type Option = {
+  optionId?: string;
+  isSelected?: boolean;
+  attributes: SelectedAttributes | undefined;
+};
+
 export type SelectedItems = {
-  [item: string]: SelectedAttributes;
+  [itemId: string]: Option[];
 };
 
 export type ProductSelectionPageParams = {

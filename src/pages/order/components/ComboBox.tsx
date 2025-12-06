@@ -17,7 +17,7 @@ export default function ComboSection({ items, name, offers }: Combo) {
 
   return (
     <Link
-      to={`/order/stores/1/${comboId}/${isMultiOptionsCombo ? 'multi-options-combo' : 'combo'}`}
+      to={`/chagee/order/${comboId}/${isMultiOptionsCombo ? 'multi-options-combo' : 'combo'}`}
     >
       <Stack
         padding={1}
@@ -81,11 +81,18 @@ function ComboProductItem({ item }: { item: ComboProduct }) {
       gap={2}
       sx={{ backgroundColor: 'white' }}
     >
-      {image ? (
-        <img width={80} height={80} src={image} alt={name} loading="lazy" />
-      ) : (
-        <Box width={80} height={80} />
-      )}
+      <Box width={80} height={80}>
+        {image && (
+          <img
+            width={80}
+            height={80}
+            src={image}
+            alt={name || 'Product image'}
+            loading="lazy"
+          />
+        )}
+      </Box>
+
       <Stack alignItems="center">
         <Typography variant="caption" fontSize={10} textAlign="center">
           {name}

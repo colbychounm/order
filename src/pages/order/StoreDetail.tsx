@@ -1,19 +1,28 @@
 import type { Combo, Product } from '@/graphql/__generated__/graphql';
 import { useSuspenseQuery } from '@apollo/client/react';
-import { Stack, Typography } from '@mui/material';
+import { Drawer, Stack, Typography, useTheme } from '@mui/material';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toClassFormat } from './utils';
-import { StyledLink, OverflowStack } from './styles';
+import {
+  StyledLink,
+  OverflowStack,
+  FixedContainer,
+  StyledButton,
+} from './styles';
 import ComboBox from './components/ComboBox';
 import ProductItem from './components/ProductItem';
 import PRODUCTS from '@/graphql/queries/products';
+import Cart from './components/Cart';
+import { LocalMall } from '@mui/icons-material';
 
 type ItemsByCategory = {
   [category: string]: (Combo | Product)[];
 };
 
 export default function StoreDetail() {
+  const theme = useTheme();
   const [activeCategory, setActiveCategory] = useState<string>();
+  const [shouldShowCart, setShouldShowCart] = useState(false);
 
   const {
     data: { products },
@@ -62,7 +71,7 @@ export default function StoreDetail() {
   }, [itemsByCategory]);
 
   return (
-    <Stack direction="row" maxHeight="100vh">
+    <Stack direction="row" maxHeight="100vh" position="relative">
       <Stack maxWidth={100} margin={1}>
         {Object.keys(itemsByCategory).map((category, index) => (
           <CategoryLink
@@ -73,11 +82,48 @@ export default function StoreDetail() {
           />
         ))}
       </Stack>
+
       <OverflowStack gap={4} id="container" margin={1}>
         {Object.entries(itemsByCategory).map(([category, items], index) => (
           <CategoryListItems key={index} category={category} items={items} />
         ))}
       </OverflowStack>
+
+      <Drawer
+        open={shouldShowCart}
+        onClose={() => setShouldShowCart(false)}
+        anchor="bottom"
+        keepMounted
+      >
+        <OverflowStack>
+          <Cart />
+        </OverflowStack>
+      </Drawer>
+
+      <FixedContainer
+        bgcolor={theme.palette.secondary.light}
+        bottom={0}
+        onClick={() => setShouldShowCart((prev) => !prev)}
+      >
+        <Stack
+          direction="row"
+          justifyContent="space-between"
+          alignItems="center"
+        >
+          <Stack direction="row" gap={1} flex={1}>
+            <LocalMall /> đ 900.000
+          </Stack>
+          <StyledButton
+            variant="contained"
+            style={{
+              backgroundColor: theme.palette.primary.dark,
+              color: theme.palette.common.white,
+            }}
+          >
+            Checkout
+          </StyledButton>
+        </Stack>
+      </FixedContainer>
     </Stack>
   );
 }
